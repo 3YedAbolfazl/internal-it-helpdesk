@@ -4,7 +4,7 @@ Self-hosted IT ticketing for small organizations, with Microsoft Active Director
 
 **Author:** Abolfazl Farshchi · **License:** MIT · **Language:** Persian (RTL)
 
-**[🇮🇷 مستندات کامل فارسی](docs/README.fa.md) | [English documentation](#features)**
+**[🇮🇷 مستندات کامل فارسی](docs/README.fa.md) | [English documentation](#features) | [Screenshots / تصاویر سامانه](docs/SCREENSHOTS.md)**
 
 <div dir="rtl">
 
@@ -24,6 +24,30 @@ Self-hosted IT ticketing for small organizations, with Microsoft Active Director
 </div>
 
 [Deployment guide (English)](docs/DEPLOYMENT.md) · [Security policy (English)](SECURITY.md)
+
+## Screenshots | نمای محیط سامانه
+
+Actual application screenshots from Windows Chrome and a simulated mobile viewport. All displayed accounts and tickets are fictional.
+
+<div dir="rtl">
+
+تصاویر واقعی نسخه عمومی سامانه در ویندوز و نمای شبیه‌سازی‌شده موبایل، با داده‌های نمونه و بدون اطلاعات سازمانی.
+
+</div>
+
+### Employee portal | پورتال کارکنان
+
+| Windows / دسکتاپ | Mobile / موبایل |
+|:---:|:---:|
+| [<img src="docs/screenshots/desktop-03-employee-portal.jpg" alt="Employee portal — Windows desktop" width="720">](docs/screenshots/desktop-03-employee-portal.jpg) | [<img src="docs/screenshots/mobile-03-employee-portal.jpg" alt="Employee portal — Mobile" width="240">](docs/screenshots/mobile-03-employee-portal.jpg) |
+
+### Administrator workspace | پنل کارشناس IT
+
+| Windows / دسکتاپ | Mobile / موبایل |
+|:---:|:---:|
+| [<img src="docs/screenshots/desktop-10-admin-workspace.jpg" alt="Administrator workspace — Windows desktop" width="720">](docs/screenshots/desktop-10-admin-workspace.jpg) | [<img src="docs/screenshots/mobile-10-admin-workspace.jpg" alt="Administrator workspace — Mobile" width="240">](docs/screenshots/mobile-10-admin-workspace.jpg) |
+
+**[Browse all 22 desktop and mobile screenshots / مشاهده گالری کامل ۲۲ تصویر از تمام بخش‌های اصلی](docs/SCREENSHOTS.md)**
 
 ## Features
 

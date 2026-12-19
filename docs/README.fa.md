@@ -5,13 +5,25 @@
 **توسعه‌دهنده:** Abolfazl Farshchi (ابوالفضل فرشچی)
 **مجوز:** MIT | **زبان رابط:** فارسی و راست‌چین (RTL) | **نوع استقرار:** مستقل (Self-hosted)
 
-[English README](../README.md) · [راهنمای استقرار سازمانی](DEPLOYMENT.fa.md) · [سیاست امنیتی](SECURITY.fa.md) · [راهنمای مشارکت](CONTRIBUTING.fa.md) · [تاریخچه تغییرات و مجوزها](RELEASES.fa.md)
+[English README](../README.md) · [گالری تصاویر نسخه ویندوز و موبایل](SCREENSHOTS.md) · [راهنمای استقرار سازمانی](DEPLOYMENT.fa.md) · [سیاست امنیتی](SECURITY.fa.md) · [راهنمای مشارکت](CONTRIBUTING.fa.md) · [تاریخچه تغییرات و مجوزها](RELEASES.fa.md)
 
 ## ۱. معرفی پروژه
 
 این نرم‌افزار یک سامانه ثبت، پیگیری و مدیریت درخواست‌های پشتیبانی IT برای سازمان‌هاست. کارمندان می‌توانند با حساب دامین خود وارد شوند، مشکلشان را ثبت کنند و پاسخ و وضعیت درخواست را ببینند. کارشناسان IT نیز در پنل مدیریتی درخواست‌ها را بررسی، دسته‌بندی، تخصیص و پاسخ‌دهی می‌کنند.
 
 سامانه روی زیرساخت خود سازمان نصب می‌شود و برای ثبت تیکت به سرویس ابری وابسته نیست. اطلاعات عملیاتی داخل فضای ذخیره‌سازی محلی سرور سازمان قرار می‌گیرند. هر سازمان باید تنظیمات Active Directory و سیاست امنیتی خودش را اعمال کند؛ هیچ اطلاعات واقعی از سازمان اولیه در سورس عمومی وجود ندارد.
+
+## پیش‌نمایش محیط سامانه
+
+[مشاهده گالری کامل ۲۲ تصویر در ۱۱ بخش، شامل نسخه دسکتاپ ویندوز و نمای شبیه‌سازی‌شده گوشی](SCREENSHOTS.md). تصاویر از خود نسخه عمومی با حساب‌ها و تیکت‌های ساختگی تهیه شده‌اند.
+
+| Windows / دسکتاپ | Mobile / موبایل |
+|:---:|:---:|
+| [<img src="screenshots/desktop-03-employee-portal.jpg" alt="Employee portal — Windows desktop" width="720">](screenshots/desktop-03-employee-portal.jpg) | [<img src="screenshots/mobile-03-employee-portal.jpg" alt="Employee portal — Mobile" width="240">](screenshots/mobile-03-employee-portal.jpg) |
+
+| Windows / دسکتاپ | Mobile / موبایل |
+|:---:|:---:|
+| [<img src="screenshots/desktop-10-admin-workspace.jpg" alt="Administrator workspace — Windows desktop" width="720">](screenshots/desktop-10-admin-workspace.jpg) | [<img src="screenshots/mobile-10-admin-workspace.jpg" alt="Administrator workspace — Mobile" width="240">](screenshots/mobile-10-admin-workspace.jpg) |
 
 ## ۲. امکانات
 
