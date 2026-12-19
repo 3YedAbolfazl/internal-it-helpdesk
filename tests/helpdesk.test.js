@@ -142,6 +142,32 @@ describe('Static & Frontend Integrity', () => {
     });
 });
 
+describe('English locale integrity', () => {
+    it('regenerates English assets deterministically and keeps enum values', () => {
+        require('node:child_process').execFileSync(process.execPath, ['scripts/build-english.js', '--check'], { cwd: ROOT });
+        const form = fs.readFileSync(path.join(ROOT, 'locales/en/index.html'), 'utf8');
+        assert.ok(form.includes('<html lang="en" dir="ltr">'));
+        assert.ok(form.includes('<option value="فوری">Urgent</option>'));
+        assert.ok(form.includes('<option value="بسته شده">Closed</option>'));
+        assert.ok(form.includes("status: 'بسته شده'"));
+        const enFaq = {window:{}};
+        vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'public/en/faq-data.js'), 'utf8'), enFaq);
+        const faFaq = {window:{}};
+        vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'public/js/faq-data.js'), 'utf8'), faFaq);
+        assert.equal(enFaq.window.FAQ_DATA.length, faFaq.window.FAQ_DATA.length);
+        for (let i=0; i<faFaq.window.FAQ_DATA.length; i++) {
+            assert.equal(enFaq.window.FAQ_DATA[i].category, faFaq.window.FAQ_DATA[i].category);
+            assert.match(enFaq.window.FAQ_DATA[i].question, /[A-Za-z]/);
+        }
+        // Every currently defined Persian API message is covered by the map.
+        const api = require('../locales/api.en.json');
+        const serverCode = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
+        for (const match of serverCode.matchAll(/message:\s*'([^']*[\u0600-\u06ff][^']*)'/g)) {
+            assert.equal(typeof api[match[1]], 'string', match[1]);
+        }
+    });
+});
+
 describe('Integration: Security Headers, Auth, RBAC, CSRF, Uploads, Concurrency & XLSX', () => {
     const userCookie = cookieHeader({ username: 'ali', fullName: 'Ali Rezaei', department: 'Finance', isAdmin: false });
     const otherCookie = cookieHeader({ username: 'sara', fullName: 'Sara Ahmadi', department: 'HR', isAdmin: false });
@@ -173,6 +199,41 @@ describe('Integration: Security Headers, Auth, RBAC, CSRF, Uploads, Concurrency 
             const r = await fetch(`${baseUrl}${p}`);
             assert.equal(r.status, 401);
         }
+    });
+
+    it('guards English pages, shares sessions across languages and translates API errors', async () => {
+        const login = await fetch(`${baseUrl}/en/login.html`);
+        assert.equal(login.status, 200);
+        assert.equal(login.headers.get('content-language'), 'en');
+        assert.match(await login.text(), /Welcome to IT Helpdesk/);
+        for (const p of ['/en', '/en/admin.html', '/en/index.html', '/en/faq.html']) {
+            const response = await fetch(baseUrl + p, {redirect:'manual'});
+            assert.equal(response.status, 302);
+            assert.equal(response.headers.get('location'), '/en/login.html');
+        }
+        const blocked = await fetch(baseUrl + '/en/admin.html', {redirect:'manual', headers:{Cookie:userCookie}});
+        assert.equal(blocked.status, 302);
+        assert.equal(blocked.headers.get('location'), '/en/index.html');
+        for (const p of ['/en/index.html','/en/faq.html','/index.html']) {
+            const response = await fetch(baseUrl+p, {headers:{Cookie:userCookie}});
+            assert.equal(response.status, 200);
+        }
+        const admin = await fetch(baseUrl+'/en/admin.html', {headers:{Cookie:admin1Cookie}});
+        assert.equal(admin.status, 200);
+        assert.equal(admin.headers.get('cache-control'), 'private, no-store');
+        for (const p of ['/locales/en/admin.html','/locales/api.en.json']) {
+            assert.equal((await fetch(baseUrl+p)).status, 404);
+        }
+        const noAuth = await fetch(baseUrl+'/api/tickets?lang=en');
+        assert.equal(noAuth.status, 401);
+        assert.equal((await noAuth.json()).message, 'Your session is invalid. Please sign in again.');
+        const noAuthFa = await fetch(baseUrl+'/api/tickets');
+        assert.match((await noAuthFa.json()).message, /نشست کاربری/);
+        const unauthorisedExport = await fetch(baseUrl+'/api/tickets/export?lang=en',{headers:{Cookie:userCookie}});
+        assert.equal(unauthorisedExport.status,403);
+        const apiEn = await (await fetch(baseUrl+'/api/tickets?lang=en',{headers:{Cookie:userCookie}})).json();
+        const apiFa = await (await fetch(baseUrl+'/api/tickets',{headers:{Cookie:userCookie}})).json();
+        assert.deepEqual(apiEn, apiFa);
     });
 
     it('blocks cross-origin state-changing requests (CSRF defense)', async () => {
@@ -325,6 +386,17 @@ describe('Integration: Security Headers, Auth, RBAC, CSRF, Uploads, Concurrency 
         assert.equal(xlsx.headers.get('x-content-type-options'), 'nosniff');
         const buf = Buffer.from(await xlsx.arrayBuffer());
         assert.equal(buf.slice(0, 2).toString(), 'PK');
+
+        // English export uses English headers and labels without changing storage.
+        const enExport = await fetch(`${baseUrl}/api/tickets/export?lang=en`, {headers:{Cookie:admin1Cookie}});
+        assert.equal(enExport.status, 200);
+        const englishBook = new (require('exceljs').Workbook)();
+        await englishBook.xlsx.load(Buffer.from(await enExport.arrayBuffer()));
+        const enSheet = englishBook.getWorksheet('Ticket report');
+        assert.ok(enSheet);
+        assert.equal(enSheet.getCell('A3').value,'Ticket ID');
+        assert.equal(enSheet.getCell('G3').value,'Status');
+        assert.ok(['New','In progress','Answered','Closed'].includes(enSheet.getCell('G4').value));
 
         // Concurrent creations lose zero tickets
         const parallel = await Promise.all([1, 2, 3, 4, 5].map(n => {

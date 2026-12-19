@@ -21,6 +21,19 @@ const HOST = process.env.HOST || '127.0.0.1';
 const APP_TIMEZONE = process.env.APP_TIMEZONE || 'Asia/Tehran';
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const ENGLISH_PAGES_DIR = path.join(__dirname, 'locales', 'en');
+const ENGLISH_MESSAGES = require('./locales/api.en.json');
+const ENGLISH_UI = require('./locales/ui.en.json');
+function englishText(text) {
+    return Object.hasOwn(ENGLISH_UI, text) ? ENGLISH_UI[text] : text;
+}
+function englishDate(date, fallback = '') {
+    const parsed = date ? new Date(date) : null;
+    return parsed && !Number.isNaN(parsed.getTime())
+        ? parsed.toLocaleDateString('en-GB', { timeZone: APP_TIMEZONE })
+        : String(fallback).replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 0x06f0));
+}
+
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
 const UPLOADS_DIR = path.resolve(process.env.UPLOADS_DIR || path.join(DATA_DIR, 'uploads'));
 const LOGS_DIR = path.resolve(process.env.LOGS_DIR || path.join(DATA_DIR, 'logs'));
@@ -999,6 +1012,21 @@ async function getCachedInternetStatus() {
 // Express Middleware Pipeline
 // ==========================================
 app.use(securityHeadersMiddleware);
+// Translate only known API error messages, never ticket/user content.
+app.use('/api', (req, res, next) => {
+    if (req.query.lang === 'en') {
+        res.setHeader('Content-Language', 'en');
+        const sendJson = res.json.bind(res);
+        res.json = body => {
+            if (body && body.ok === false && typeof body.message === 'string' &&
+                Object.hasOwn(ENGLISH_MESSAGES, body.message)) {
+                return sendJson({ ...body, message: ENGLISH_MESSAGES[body.message] });
+            }
+            return sendJson(body);
+        };
+    }
+    next();
+});
 app.use(express.json({ limit: '512kb' }));
 
 // Health check endpoint (lightweight, exposes zero secrets)
@@ -1045,6 +1073,25 @@ app.get(['/index.html', '/faq.html'], (req, res, next) => {
     if (!user) return res.redirect('/login.html');
     next();
 });
+
+// English pages are outside the public directory and served only through
+// explicit guarded routes. Both languages use the exact same API and sessions.
+app.get(['/en', '/en/'], (req, res) => {
+    const user = getAuthenticatedUser(req);
+    return res.redirect(!user ? '/en/login.html' : user.isAdmin ? '/en/admin.html' : '/en/index.html');
+});
+for (const page of ['login.html', 'index.html', 'faq.html', 'admin.html']) {
+    app.get('/en/' + page, (req, res) => {
+        if (page !== 'login.html') {
+            const user = getAuthenticatedUser(req);
+            if (!user) return res.redirect('/en/login.html');
+            if (page === 'admin.html' && !user.isAdmin) return res.redirect('/en/index.html');
+        }
+        res.setHeader('Cache-Control', 'private, no-store');
+        res.setHeader('Content-Language', 'en');
+        return res.sendFile(path.join(ENGLISH_PAGES_DIR, page));
+    });
+}
 
 // فقط فایل‌های پوشه public به صورت استاتیک سرو می‌شوند
 app.use(express.static(PUBLIC_DIR, { dotfiles: 'ignore' }));
@@ -1271,8 +1318,10 @@ app.get('/api/tickets/export', requireAuth, requireAdmin, async (req, res) => {
         workbook.creator = 'Internal IT Helpdesk';
         workbook.created = new Date();
 
-        const sheet = workbook.addWorksheet('گزارش تیکت‌ها', {
-            views: [{ rightToLeft: true, state: 'frozen', ySplit: 3 }]
+        const english = req.query.lang === 'en';
+        const label = value => english ? englishText(value) : value;
+        const sheet = workbook.addWorksheet(english ? 'Ticket report' : 'گزارش تیکت‌ها', {
+            views: [{ rightToLeft: !english, state: 'frozen', ySplit: 3 }]
         });
 
         sheet.columns = [
@@ -1289,7 +1338,9 @@ app.get('/api/tickets/export', requireAuth, requireAdmin, async (req, res) => {
 
         sheet.mergeCells('A1:I1');
         const titleCell = sheet.getCell('A1');
-        titleCell.value = `گزارش تیکت‌های سامانه پشتیبانی IT سازمان — تاریخ خروجی: ${formatPersianDate()}`;
+        titleCell.value = english
+            ? `IT Helpdesk ticket report — Export date: ${englishDate(new Date())}`
+            : `گزارش تیکت‌های سامانه پشتیبانی IT سازمان — تاریخ خروجی: ${formatPersianDate()}`;
         titleCell.font = { name: 'Tahoma', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
         titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
         titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
@@ -1299,13 +1350,17 @@ app.get('/api/tickets/export', requireAuth, requireAdmin, async (req, res) => {
         const openCount = tickets.filter(t => t.status === 'ثبت شده' || t.status === 'در حال بررسی').length;
         const closedCount = tickets.filter(t => t.status === 'بسته شده').length;
         const summaryCell = sheet.getCell('A2');
-        summaryCell.value = `تعداد کل: ${tickets.length}   |   باز / در حال بررسی: ${openCount}   |   بسته شده: ${closedCount}`;
+        summaryCell.value = english
+            ? `Total: ${tickets.length}   |   New / In progress: ${openCount}   |   Closed: ${closedCount}`
+            : `تعداد کل: ${tickets.length}   |   باز / در حال بررسی: ${openCount}   |   بسته شده: ${closedCount}`;
         summaryCell.font = { name: 'Tahoma', size: 10, bold: true, color: { argb: 'FF1E293B' } };
         summaryCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFF6FF' } };
         summaryCell.alignment = { vertical: 'middle', horizontal: 'center' };
         sheet.getRow(2).height = 24;
 
-        const headers = ['کد تیکت', 'تاریخ ثبت', 'ارسال‌کننده', 'واحد', 'دسته‌بندی', 'اولویت', 'وضعیت', 'کارشناس مسئول', 'موضوع تیکت'];
+        const headers = english
+            ? ['Ticket ID','Created','Requester','Department','Category','Priority','Status','Assigned to','Subject']
+            : ['کد تیکت', 'تاریخ ثبت', 'ارسال‌کننده', 'واحد', 'دسته‌بندی', 'اولویت', 'وضعیت', 'کارشناس مسئول', 'موضوع تیکت'];
         const headerRow = sheet.getRow(3);
         headerRow.values = headers;
         headerRow.height = 28;
@@ -1338,13 +1393,13 @@ app.get('/api/tickets/export', requireAuth, requireAdmin, async (req, res) => {
         tickets.forEach((t, idx) => {
             const row = sheet.addRow([
                 sanitizeExcelCell(t.id || ''),
-                sanitizeExcelCell(t.date || ''),
+                sanitizeExcelCell(english ? englishDate(t.createdAt, t.date) : t.date || ''),
                 sanitizeExcelCell(t.senderName || t.senderUsername || ''),
                 sanitizeExcelCell(t.unit || ''),
-                sanitizeExcelCell(t.category || 'سایر'),
-                sanitizeExcelCell(t.priority || 'عادی'),
-                sanitizeExcelCell(t.status || 'ثبت شده'),
-                sanitizeExcelCell((t.assignedTo && t.assignedTo.fullName) ? t.assignedTo.fullName : 'تعیین نشده'),
+                sanitizeExcelCell(label(t.category || 'سایر')),
+                sanitizeExcelCell(label(t.priority || 'عادی')),
+                sanitizeExcelCell(label(t.status || 'ثبت شده')),
+                sanitizeExcelCell((t.assignedTo && t.assignedTo.fullName) ? t.assignedTo.fullName : english ? 'Unassigned' : 'تعیین نشده'),
                 sanitizeExcelCell(t.subject || '')
             ]);
 
@@ -1356,7 +1411,7 @@ app.get('/api/tickets/export', requireAuth, requireAdmin, async (req, res) => {
                 cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rowBg } };
                 cell.alignment = {
                     vertical: 'middle',
-                    horizontal: colNum === 9 ? 'right' : 'center',
+                    horizontal: colNum === 9 ? (english ? 'left' : 'right') : 'center',
                     wrapText: colNum === 9
                 };
                 cell.border = {

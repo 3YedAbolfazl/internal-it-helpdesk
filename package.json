@@ -1,13 +1,15 @@
 {
   "name": "internal-it-helpdesk",
-  "version": "1.0.0",
-  "description": "Self-hosted Persian RTL IT ticketing system with Active Directory authentication",
+  "version": "1.1.0",
+  "description": "Self-hosted bilingual Persian and English IT ticketing system with Active Directory authentication",
   "main": "server.js",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "test:load": "node tests/load-test.js --label=optimized",
     "start": "node --env-file-if-exists=.env server.js",
-    "build:css": "tailwindcss -i ./src/input.css -o ./public/css/tailwind.css --minify"
+    "build:css": "tailwindcss -i ./src/input.css -o ./public/css/tailwind.css --minify",
+    "build:english": "node scripts/build-english.js",
+    "check:english": "node scripts/build-english.js --check"
   },
   "keywords": [
     "helpdesk",

@@ -1,10 +1,10 @@
 # Internal IT Helpdesk
 
-Self-hosted IT ticketing for small organizations, with Microsoft Active Directory authentication and a Persian, right-to-left web interface.
+Self-hosted IT ticketing for small organizations, with Microsoft Active Directory authentication and English (LTR) and Persian (RTL) web interfaces.
 
-**Author:** Abolfazl Farshchi · **License:** MIT · **Language:** Persian (RTL)
+**Author:** Abolfazl Farshchi · **License:** MIT · **Languages:** English (LTR) · Persian (RTL)
 
-**[🇮🇷 مستندات کامل فارسی](docs/README.fa.md) | [English documentation](#features) | [Screenshots / تصاویر سامانه](docs/SCREENSHOTS.md)**
+**[🇮🇷 مستندات کامل فارسی](docs/README.fa.md) | [English documentation](docs/README.en.md) | [English screenshots](docs/SCREENSHOTS.en.md) | [تصاویر فارسی](docs/SCREENSHOTS.md)**
 
 <div dir="rtl">
 
@@ -13,7 +13,7 @@ Self-hosted IT ticketing for small organizations, with Microsoft Active Director
 **Internal IT Helpdesk** یک سامانه رایگان و متن‌باز تیکتینگ داخلی سازمانی است که برای مدیریت درخواست‌های پشتیبانی فناوری اطلاعات، ارتباط با اکتیو دایرکتوری و ارائه پنل مجزای کارکنان و کارشناسان IT طراحی شده است.
 
 - نصب مستقل روی سرور سازمان و نگهداری اطلاعات در اختیار خود سازمان
-- رابط کاربری فارسی، پیگیری تیکت، پیوست، پاسخ کارشناسان، تخصیص درخواست و گزارش Excel
+- رابط کاربری فارسی و انگلیسی، پیگیری تیکت، پیوست، پاسخ کارشناسان، تخصیص درخواست و گزارش Excel
 - احراز هویت با Active Directory و مدیریت دسترسی کاربران و مدیران
 - مجوز MIT به نام **Abolfazl Farshchi**
 
@@ -25,7 +25,18 @@ Self-hosted IT ticketing for small organizations, with Microsoft Active Director
 
 [Deployment guide (English)](docs/DEPLOYMENT.md) · [Security policy (English)](SECURITY.md)
 
-## Screenshots | نمای محیط سامانه
+## English interface preview
+
+The English interface shares the same data, accounts and permissions as Persian. Choose the language in the application header.
+
+| Windows desktop | Mobile |
+|:---:|:---:|
+| [<img src="docs/screenshots/en-desktop-03-employee-portal.jpg" alt="English employee portal — Windows" width="720">](docs/screenshots/en-desktop-03-employee-portal.jpg) | [<img src="docs/screenshots/en-mobile-03-employee-portal.jpg" alt="English employee portal — Mobile" width="240">](docs/screenshots/en-mobile-03-employee-portal.jpg) |
+| [<img src="docs/screenshots/en-desktop-10-admin-workspace.jpg" alt="English administrator workspace — Windows" width="720">](docs/screenshots/en-desktop-10-admin-workspace.jpg) | [<img src="docs/screenshots/en-mobile-10-admin-workspace.jpg" alt="English administrator workspace — Mobile" width="240">](docs/screenshots/en-mobile-10-admin-workspace.jpg) |
+
+**[View all 22 English screenshots](docs/SCREENSHOTS.en.md)** · **[Full English documentation](docs/README.en.md)**
+
+## Persian interface preview | نمای فارسی سامانه
 
 Actual application screenshots from Windows Chrome and a simulated mobile viewport. All displayed accounts and tickets are fictional.
 
@@ -47,14 +58,14 @@ Actual application screenshots from Windows Chrome and a simulated mobile viewpo
 |:---:|:---:|
 | [<img src="docs/screenshots/desktop-10-admin-workspace.jpg" alt="Administrator workspace — Windows desktop" width="720">](docs/screenshots/desktop-10-admin-workspace.jpg) | [<img src="docs/screenshots/mobile-10-admin-workspace.jpg" alt="Administrator workspace — Mobile" width="240">](docs/screenshots/mobile-10-admin-workspace.jpg) |
 
-**[Browse all 22 desktop and mobile screenshots / مشاهده گالری کامل ۲۲ تصویر از تمام بخش‌های اصلی](docs/SCREENSHOTS.md)**
+**[Browse all 22 Persian screenshots / مشاهده گالری کامل ۲۲ تصویر فارسی](docs/SCREENSHOTS.md)**
 
 ## Features
 
 - Employee portal for creating, attaching files to, following and replying to IT support tickets.
 - Administrator portal for assignment, priority and status management, internal notes and Excel export.
 - Active Directory authentication with explicit administrator group or username configuration.
-- Local Persian calendar display, dark/light themes, PWA support and a built-in FAQ.
+- English and Persian interfaces, localized FAQ and Excel reports, dark/light themes, PWA support and a built-in FAQ.
 - Server-side access control, input validation, session revocation, rate limits, audit logs, duplicate-submission protection and backpressure.
 - Flat-file storage with indexed in-memory views and asynchronous atomic writes; no separate database required.
 
@@ -75,7 +86,7 @@ Requirements: Node.js **22.12 or newer**, npm, and an authorized Active Director
    ```sh
    npm start
    ```
-6. Open [http://localhost:3000/login.html](http://localhost:3000/login.html).
+6. Open [English](http://localhost:3000/en/login.html) or [فارسی](http://localhost:3000/login.html). Switch languages from the header.
 
 The server binds to loopback by default. Without a configured and reachable directory, the login page is available but authentication intentionally fails closed. There is no demo-password or admin bypass.
 
@@ -86,6 +97,8 @@ For LAN deployment, follow [the deployment guide](docs/DEPLOYMENT.md) and use HT
 ```sh
 npm test
 npm run test:load -- --quick
+npm run build:english
+npm run check:english
 npm run build:css
 ```
 
@@ -99,7 +112,7 @@ The public edition includes no production tickets, uploaded files, secret, audit
 
 ## Scope and known limitations
 
-- The UI is Persian-only. The FAQs are editable in `public/js/faq-data.js`.
+- English and Persian UI labels are localized; ticket text, names, departments and messages are not automatically translated. See the [localization guide](docs/README.en.md#8-source-layout-and-localization).
 - Directory login and TLS must be verified against each deployment's own AD; the isolated automated tests do not validate a real AD bind.
 - JSON file storage and unpaginated ticket lists are intended for modest deployments. Reassess storage and pagination for larger workloads.
 - SMTP/email dispatch is not implemented. In-app notification behavior depends on polling and browser support.

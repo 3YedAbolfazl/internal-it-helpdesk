@@ -235,13 +235,13 @@ body {
 }
 
 /* ریدایل‌ها برای سازگاری تم روشن در بج‌های رنگی */
-[data-theme="light"] .badge-urgent { background-color: rgba(244, 63, 94, 0.10); color: #BE123C; border-color: rgba(244, 63, 94, 0.25); }
-[data-theme="light"] .badge-important { background-color: rgba(245, 158, 11, 0.12); color: #B45309; border-color: rgba(245, 158, 11, 0.28); }
-[data-theme="light"] .badge-normal { background-color: rgba(59, 130, 246, 0.10); color: #1D4ED8; border-color: rgba(59, 130, 246, 0.25); }
-[data-theme="light"] .badge-answered { background-color: rgba(16, 185, 129, 0.10); color: #047857; border-color: rgba(16, 185, 129, 0.26); }
-[data-theme="light"] .badge-progress { background-color: rgba(245, 158, 11, 0.12); color: #B45309; border-color: rgba(245, 158, 11, 0.28); }
-[data-theme="light"] .badge-closed { background-color: rgba(100, 116, 139, 0.10); color: #475569; border-color: rgba(100, 116, 139, 0.24); }
-[data-theme="light"] .badge-new { background-color: rgba(59, 130, 246, 0.10); color: #1D4ED8; border-color: rgba(59, 130, 246, 0.25); }
+:root[data-theme="light"] .badge-urgent { background-color: rgba(244, 63, 94, 0.10); color: #BE123C; border-color: rgba(244, 63, 94, 0.25); }
+:root[data-theme="light"] .badge-important { background-color: rgba(245, 158, 11, 0.12); color: #B45309; border-color: rgba(245, 158, 11, 0.28); }
+:root[data-theme="light"] .badge-normal { background-color: rgba(59, 130, 246, 0.10); color: #1D4ED8; border-color: rgba(59, 130, 246, 0.25); }
+:root[data-theme="light"] .badge-answered { background-color: rgba(16, 185, 129, 0.10); color: #047857; border-color: rgba(16, 185, 129, 0.26); }
+:root[data-theme="light"] .badge-progress { background-color: rgba(245, 158, 11, 0.12); color: #B45309; border-color: rgba(245, 158, 11, 0.28); }
+:root[data-theme="light"] .badge-closed { background-color: rgba(100, 116, 139, 0.10); color: #475569; border-color: rgba(100, 116, 139, 0.24); }
+:root[data-theme="light"] .badge-new { background-color: rgba(59, 130, 246, 0.10); color: #1D4ED8; border-color: rgba(59, 130, 246, 0.25); }
 
 :root .badge-urgent { background-color: rgba(244, 63, 94, 0.14); color: #FDA4AF; border: 1px solid rgba(244, 63, 94, 0.28); }
 :root .badge-important { background-color: rgba(245, 158, 11, 0.14); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.28); }

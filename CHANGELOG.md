@@ -2,6 +2,13 @@
 
 [نسخه فارسی](docs/RELEASES.fa.md)
 
+## 1.1.0
+
+- English LTR interface alongside the original Persian RTL interface, with a header language switch.
+- English FAQ, notification copy, known API errors and Excel report labels; shared authentication and ticket storage.
+- Generated English assets, localization checks and authorization tests.
+- English desktop and mobile preview gallery.
+
 ## 1.0.0
 
 - Initial organization-neutral release candidate.

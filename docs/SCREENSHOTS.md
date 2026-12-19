@@ -1,6 +1,6 @@
-# Product screenshots | گالری تصاویر سامانه
+# Persian interface screenshots | تصاویر رابط فارسی
 
-**[← Project README](../README.md) · [مستندات کامل فارسی](README.fa.md)**
+**[← Project README](../README.md) · [مستندات کامل فارسی](README.fa.md) · [English screenshot gallery](SCREENSHOTS.en.md)**
 
 <div dir="rtl">
 

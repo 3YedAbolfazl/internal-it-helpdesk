@@ -1,4 +1,4 @@
-const CACHE_NAME = 'internal-it-helpdesk-v1';
+const CACHE_NAME = 'internal-it-helpdesk-v2';
 const STATIC_ASSETS = [
     '/css/tailwind.css',
     '/css/theme.css',

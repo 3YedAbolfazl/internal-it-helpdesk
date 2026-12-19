@@ -1,0 +1,7 @@
+/* English-only layout overrides. */
+html[lang="en"] body {font-family: system-ui, -apple-system, "Segoe UI", "Vazirmatn", sans-serif;}
+html[lang="en"] .priority-bar-urgent {border-right: 0; border-left: 3px solid #F43F5E;}
+html[lang="en"] .priority-bar-important {border-right: 0; border-left: 3px solid #F59E0B;}
+html[lang="en"] .priority-bar-normal {border-right: 0; border-left: 3px solid #3B82F6;}
+html[lang="en"] .msg-user p, html[lang="en"] .msg-support p {unicode-bidi: plaintext; overflow-wrap: anywhere;}
+html[lang="en"] #ws-messages p, html[lang="en"] #detail-messages p {unicode-bidi: plaintext; overflow-wrap: anywhere;}
