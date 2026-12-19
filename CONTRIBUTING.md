@@ -1,5 +1,7 @@
 # Contributing
 
+[نسخه فارسی](docs/CONTRIBUTING.fa.md)
+
 1. Fork the repository and create a topic branch.
 2. Use Node.js 22.12+ and run `npm ci`.
 3. Configure only a synthetic/authorized test environment; never commit `.env` or real ticket data.

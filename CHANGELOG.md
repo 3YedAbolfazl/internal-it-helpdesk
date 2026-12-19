@@ -1,5 +1,7 @@
 # Changelog
 
+[نسخه فارسی](docs/RELEASES.fa.md)
+
 ## 1.0.0
 
 - Initial organization-neutral release candidate.

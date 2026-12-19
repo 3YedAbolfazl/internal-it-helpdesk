@@ -4,7 +4,26 @@ Self-hosted IT ticketing for small organizations, with Microsoft Active Director
 
 **Author:** Abolfazl Farshchi · **License:** MIT · **Language:** Persian (RTL)
 
-[راهنمای فارسی](docs/README.fa.md) · [Deployment guide](docs/DEPLOYMENT.md) · [Security policy](SECURITY.md)
+**[🇮🇷 مستندات کامل فارسی](docs/README.fa.md) | [English documentation](#features)**
+
+<div dir="rtl">
+
+### معرفی فارسی
+
+**Internal IT Helpdesk** یک سامانه رایگان و متن‌باز تیکتینگ داخلی سازمانی است که برای مدیریت درخواست‌های پشتیبانی فناوری اطلاعات، ارتباط با اکتیو دایرکتوری و ارائه پنل مجزای کارکنان و کارشناسان IT طراحی شده است.
+
+- نصب مستقل روی سرور سازمان و نگهداری اطلاعات در اختیار خود سازمان
+- رابط کاربری فارسی، پیگیری تیکت، پیوست، پاسخ کارشناسان، تخصیص درخواست و گزارش Excel
+- احراز هویت با Active Directory و مدیریت دسترسی کاربران و مدیران
+- مجوز MIT به نام **Abolfazl Farshchi**
+
+**[معرفی امکانات، آموزش نصب، تنظیمات و رفع اشکال به فارسی](docs/README.fa.md)**
+
+[راهنمای استقرار سازمانی](docs/DEPLOYMENT.fa.md) · [سیاست امنیتی](docs/SECURITY.fa.md) · [راهنمای مشارکت](docs/CONTRIBUTING.fa.md) · [تاریخچه تغییرات و مجوزها](docs/RELEASES.fa.md)
+
+</div>
+
+[Deployment guide (English)](docs/DEPLOYMENT.md) · [Security policy (English)](SECURITY.md)
 
 ## Features
 

@@ -1,5 +1,7 @@
 # Deployment checklist
 
+[نسخه فارسی](DEPLOYMENT.fa.md)
+
 This is a self-hosted application, not a hosted service. Configure it for your own IT environment.
 
 ## Active Directory
