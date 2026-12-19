@@ -1,0 +1,72 @@
+# Internal IT Helpdesk
+
+Self-hosted IT ticketing for small organizations, with Microsoft Active Directory authentication and a Persian, right-to-left web interface.
+
+**Author:** Abolfazl Farshchi · **License:** MIT · **Language:** Persian (RTL)
+
+[راهنمای فارسی](docs/README.fa.md) · [Deployment guide](docs/DEPLOYMENT.md) · [Security policy](SECURITY.md)
+
+## Features
+
+- Employee portal for creating, attaching files to, following and replying to IT support tickets.
+- Administrator portal for assignment, priority and status management, internal notes and Excel export.
+- Active Directory authentication with explicit administrator group or username configuration.
+- Local Persian calendar display, dark/light themes, PWA support and a built-in FAQ.
+- Server-side access control, input validation, session revocation, rate limits, audit logs, duplicate-submission protection and backpressure.
+- Flat-file storage with indexed in-memory views and asynchronous atomic writes; no separate database required.
+
+## Quick start
+
+Requirements: Node.js **22.12 or newer**, npm, and an authorized Active Directory environment with LDAPS enabled. No AD credentials, test-user accounts or company-specific settings are included.
+
+1. Clone or download this repository and open its directory.
+2. Install the pinned dependencies:
+   ```sh
+   npm ci
+   ```
+3. Copy the sample configuration:
+   - Linux/macOS: `cp .env.example .env`
+   - Windows PowerShell: `Copy-Item .env.example .env`
+4. Edit `.env` with your own domain controller hostname, AD domain/base DN, administrator group DN and certificate authority path if needed.
+5. Start:
+   ```sh
+   npm start
+   ```
+6. Open [http://localhost:3000/login.html](http://localhost:3000/login.html).
+
+The server binds to loopback by default. Without a configured and reachable directory, the login page is available but authentication intentionally fails closed. There is no demo-password or admin bypass.
+
+For LAN deployment, follow [the deployment guide](docs/DEPLOYMENT.md) and use HTTPS plus LDAPS. Never expose the Node server directly to the internet.
+
+## Verification
+
+```sh
+npm test
+npm run test:load -- --quick
+npm run build:css
+```
+
+Unit/integration tests use synthetic sessions and temporary storage. The load harness starts a separate local process with generated data, and does not target a deployed instance or live AD. Review its limits before running it on a shared computer. Benchmark results are machine-specific; short tests are not a capacity guarantee.
+
+## Storage and configuration
+
+All application data is separate from the source under `data/` by default. `DATA_DIR`, `UPLOADS_DIR` and `LOGS_DIR` may be configured. Run **a single Node process** per data directory on a local disk. Back up data while the application is stopped or use a verified consistent snapshot, and protect the backup against access and loss.
+
+The public edition includes no production tickets, uploaded files, secret, audit logs, or internal infrastructure addresses.
+
+## Scope and known limitations
+
+- The UI is Persian-only. The FAQs are editable in `public/js/faq-data.js`.
+- Directory login and TLS must be verified against each deployment's own AD; the isolated automated tests do not validate a real AD bind.
+- JSON file storage and unpaginated ticket lists are intended for modest deployments. Reassess storage and pagination for larger workloads.
+- SMTP/email dispatch is not implemented. In-app notification behavior depends on polling and browser support.
+- Session permissions are cached until expiry/revocation; plan how to invalidate privileged sessions when group membership changes.
+- CSP retains inline script/style allowances for the current HTML structure. Dependency advisories, upload malware scanning, rate-limit policy and backup/restore should be evaluated by each operator.
+- Optional internet-status probes are disabled by default; enabling them makes outbound TCP connections to two public DNS-provider addresses.
+- Not a substitute for an organization-specific security review. No promise of zero vulnerabilities or guaranteed uptime.
+
+## License and credits
+
+Application code is available under the [MIT License](LICENSE), copyright 2026 Abolfazl Farshchi. The bundled Vazirmatn font is separately licensed under the [SIL Open Font License 1.1](public/fonts/OFL.txt). npm dependencies retain their respective licenses. See [third-party notices](THIRD_PARTY_NOTICES.md).
+
+Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).

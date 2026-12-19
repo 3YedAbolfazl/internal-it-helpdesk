@@ -1,0 +1,252 @@
+/* ==========================================================
+   Design System — Internal IT Helpdesk (Precision Obsidian & Crisp Light)
+   ========================================================== */
+
+:root {
+    --bg-canvas: #0D1322;
+    --bg-surface: rgba(20, 29, 49, 0.94);
+    --bg-surface-elevated: rgba(29, 41, 68, 0.95);
+    --bg-surface-hover: rgba(38, 53, 86, 0.98);
+    --bg-header: rgba(13, 19, 34, 0.94);
+    --border-subtle: rgba(148, 163, 184, 0.16);
+    --border-medium: rgba(148, 163, 184, 0.28);
+    --border-focus: #38BDF8;
+    --text-primary: #F8FAFC;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --accent-primary: #3B82F6;
+    --accent-primary-hover: #2563EB;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --accent-border: rgba(56, 189, 248, 0.35);
+    --shadow-card: 0 24px 48px -12px rgba(2, 6, 23, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    --shadow-btn: 0 2px 6px rgba(2, 6, 23, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+    --grid-line: rgba(148, 163, 184, 0.045);
+    --spotlight: rgba(56, 189, 248, 0.14);
+    --msg-user-bg: rgba(59, 130, 246, 0.16);
+    --msg-user-border: rgba(59, 130, 246, 0.34);
+    --msg-support-bg: rgba(16, 185, 129, 0.14);
+    --msg-support-border: rgba(16, 185, 129, 0.32);
+    --option-bg: #141D31;
+    color-scheme: dark;
+}
+
+[data-theme="light"] {
+    --bg-canvas: #F8FAFC;
+    --bg-surface: #FFFFFF;
+    --bg-surface-elevated: #F1F5F9;
+    --bg-surface-hover: #E2E8F0;
+    --bg-header: rgba(248, 250, 252, 0.85);
+    --border-subtle: rgba(15, 23, 42, 0.08);
+    --border-medium: rgba(15, 23, 42, 0.15);
+    --border-focus: #2563EB;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --accent-primary: #2563EB;
+    --accent-primary-hover: #1D4ED8;
+    --accent-soft: rgba(37, 99, 235, 0.08);
+    --accent-border: rgba(37, 99, 235, 0.25);
+    --shadow-card: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-btn: 0 1px 2px rgba(15, 23, 42, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+    --grid-line: rgba(15, 23, 42, 0.035);
+    --spotlight: rgba(37, 99, 235, 0.06);
+    --msg-user-bg: rgba(37, 99, 235, 0.07);
+    --msg-user-border: rgba(37, 99, 235, 0.2);
+    --msg-support-bg: rgba(16, 185, 129, 0.08);
+    --msg-support-border: rgba(16, 185, 129, 0.24);
+    --option-bg: #FFFFFF;
+    color-scheme: light;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-medium) transparent;
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-medium); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+}
+
+body {
+    font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* پس‌زمینه معماری و نور ملایم (بدون هاله‌های نئونی) */
+.bg-architectural {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+        radial-gradient(ellipse 70% 45% at 50% -10%, var(--spotlight), transparent 70%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 100% 100%, 44px 44px, 44px 44px;
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
+}
+
+.surface-header {
+    background-color: var(--bg-header);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.surface-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.surface-elevated {
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+}
+
+.surface-footer {
+    border-top: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+}
+
+.text-t-primary { color: var(--text-primary); }
+.text-t-secondary { color: var(--text-secondary); }
+.text-t-muted { color: var(--text-muted); }
+
+.btn-primary {
+    background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: var(--shadow-btn);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-primary:hover {
+    background: linear-gradient(180deg, #4F8FF7 0%, #1D4ED8 100%);
+    transform: translateY(-1px);
+}
+.btn-primary:active { transform: translateY(0) scale(0.985); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+.btn-secondary {
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+}
+.btn-secondary:hover {
+    background-color: var(--bg-surface-hover);
+    border-color: var(--border-medium);
+}
+
+.btn-ghost {
+    background-color: transparent;
+    border: 1px solid transparent;
+    color: var(--text-secondary);
+    transition: all 0.18s ease;
+}
+.btn-ghost:hover {
+    background-color: var(--bg-surface-elevated);
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
+}
+
+.field-input {
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.field-input::placeholder { color: var(--text-muted); }
+.field-input:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    background-color: var(--bg-surface);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.field-input option {
+    background-color: var(--option-bg);
+    color: var(--text-primary);
+}
+
+/* کارت‌های تیکت و صف ادمین */
+.ticket-row {
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ticket-row:hover {
+    background-color: var(--bg-surface-hover);
+    border-color: var(--border-medium);
+    transform: translateY(-1px);
+}
+.ticket-row-active {
+    background-color: var(--accent-soft) !important;
+    border-color: var(--accent-border) !important;
+}
+
+.priority-bar-urgent { border-right: 3px solid #F43F5E; }
+.priority-bar-important { border-right: 3px solid #F59E0B; }
+.priority-bar-normal { border-right: 3px solid #3B82F6; }
+
+/* حباب‌های گفتگو */
+.msg-user {
+    background-color: var(--msg-user-bg);
+    border: 1px solid var(--msg-user-border);
+    color: var(--text-primary);
+}
+.msg-support {
+    background-color: var(--msg-support-bg);
+    border: 1px solid var(--msg-support-border);
+    color: var(--text-primary);
+}
+
+/* انیمیشن‌های ظریف و سریع */
+@keyframes fadeRise {
+    0% { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+.anim-rise { animation: fadeRise 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+/* آکاردئون FAQ */
+.faq-answer {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.faq-item.open .faq-answer { grid-template-rows: 1fr; }
+.faq-answer-inner { overflow: hidden; }
+.faq-chevron { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+.faq-item.open .faq-chevron { transform: rotate(180deg); color: var(--accent-primary); }
+.faq-item.open { border-color: var(--accent-border); background-color: var(--bg-surface-elevated); }
+
+/* دکمه‌های دسته‌بندی فعال */
+.tab-pill-active {
+    background-color: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent-primary);
+}
+
+/* ریدایل‌ها برای سازگاری تم روشن در بج‌های رنگی */
+[data-theme="light"] .badge-urgent { background-color: rgba(244, 63, 94, 0.10); color: #BE123C; border-color: rgba(244, 63, 94, 0.25); }
+[data-theme="light"] .badge-important { background-color: rgba(245, 158, 11, 0.12); color: #B45309; border-color: rgba(245, 158, 11, 0.28); }
+[data-theme="light"] .badge-normal { background-color: rgba(59, 130, 246, 0.10); color: #1D4ED8; border-color: rgba(59, 130, 246, 0.25); }
+[data-theme="light"] .badge-answered { background-color: rgba(16, 185, 129, 0.10); color: #047857; border-color: rgba(16, 185, 129, 0.26); }
+[data-theme="light"] .badge-progress { background-color: rgba(245, 158, 11, 0.12); color: #B45309; border-color: rgba(245, 158, 11, 0.28); }
+[data-theme="light"] .badge-closed { background-color: rgba(100, 116, 139, 0.10); color: #475569; border-color: rgba(100, 116, 139, 0.24); }
+[data-theme="light"] .badge-new { background-color: rgba(59, 130, 246, 0.10); color: #1D4ED8; border-color: rgba(59, 130, 246, 0.25); }
+
+:root .badge-urgent { background-color: rgba(244, 63, 94, 0.14); color: #FDA4AF; border: 1px solid rgba(244, 63, 94, 0.28); }
+:root .badge-important { background-color: rgba(245, 158, 11, 0.14); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.28); }
+:root .badge-normal { background-color: rgba(59, 130, 246, 0.14); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.28); }
+:root .badge-answered { background-color: rgba(16, 185, 129, 0.14); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.28); }
+:root .badge-progress { background-color: rgba(245, 158, 11, 0.14); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.28); }
+:root .badge-closed { background-color: rgba(113, 113, 122, 0.18); color: #D4D4D8; border: 1px solid rgba(113, 113, 122, 0.30); }
+:root .badge-new { background-color: rgba(59, 130, 246, 0.14); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.28); }

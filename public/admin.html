@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>پنل کارشناسان پشتیبانی | تیم IT</title>
+    <link rel="icon" type="image/png" href="/images/logo.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#2563EB" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="IT سازمان" />
+    <link rel="apple-touch-icon" href="/images/logo-192.png" />
+    <script>try { if (localStorage.getItem('helpdesk_theme') !== 'dark') document.documentElement.setAttribute('data-theme', 'light'); } catch (_) { document.documentElement.setAttribute('data-theme', 'light'); }</script>
+    <link href="/fonts/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link href="/css/tailwind.css" rel="stylesheet" type="text/css" />
+    <link href="/css/theme.css" rel="stylesheet" type="text/css" />
+</head>
+<body class="min-h-screen flex flex-col relative">
+    <div class="bg-architectural"></div>
+
+    <!-- اعلان شناور کارشناس -->
+    <div id="agent-toast" class="hidden fixed bottom-14 right-4 left-4 sm:right-auto sm:left-5 z-50 surface-card rounded-xl p-4 sm:max-w-sm anim-rise">
+        <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-500 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div class="text-xs">
+                <p id="agent-toast-title" class="font-bold text-t-primary mb-0.5">اطلاعیه</p>
+                <p id="agent-toast-body" class="text-t-secondary leading-relaxed"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- هدر پنل کارشناسان -->
+    <header class="surface-header sticky top-0 w-full py-3.5 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-center sm:justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <img src="/images/logo.png" alt="لوگوی سامانه" class="w-8 h-8 object-contain shrink-0" />
+                <div>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <span class="text-sm sm:text-base font-bold text-t-primary tracking-tight">میز کار تیم IT سازمان</span>
+                        <span class="text-[10px] badge-normal px-2 py-0.5 rounded font-semibold">Admin</span>
+                    </div>
+                    <p class="text-[11px] text-t-muted hidden sm:block">مدیریت، واگذاری و پاسخ‌گویی به تیکت‌های همکاران سازمان</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <div class="hidden md:flex items-center gap-3 surface-elevated px-3 py-1.5 rounded-lg text-xs">
+                    <span class="text-t-secondary">کل: <strong id="stat-total" class="text-t-primary tabular-nums">0</strong></span>
+                    <span class="h-3 w-px bg-zinc-500/30"></span>
+                    <span class="text-blue-500">باز: <strong id="stat-open" class="tabular-nums">0</strong></span>
+                    <span class="h-3 w-px bg-zinc-500/30"></span>
+                    <span class="text-rose-500">فوری: <strong id="stat-urgent" class="tabular-nums">0</strong></span>
+                </div>
+
+                <button onclick="requestNotifPermission()" class="btn-secondary px-2.5 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer" title="اعلان تیکت جدید روی دسکتاپ" aria-label="اعلان تیکت جدید روی دسکتاپ">
+                    <svg class="w-4 h-4 text-t-secondary" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                    </svg>
+                    <span id="notif-label" class="hidden sm:inline text-t-secondary">اعلان‌ها</span>
+                </button>
+
+                <button type="button" onclick="exportTicketsExcel()" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer" title="خروجی اکسل (.xlsx)">
+                    <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">خروجی اکسل</span>
+                </button>
+
+                <a href="index.html" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5">
+                    <span>پورتال کاربران</span>
+                    <svg class="w-3.5 h-3.5 text-t-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                </a>
+
+                <button type="button" data-theme-toggle onclick="toggleTheme()" class="btn-secondary p-2 rounded-lg cursor-pointer" title="تغییر تم" aria-label="تغییر تم">
+                    <svg data-icon-sun class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <svg data-icon-moon class="hidden w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- بدنه اصلی (طراحی دو ستونه Split-Screen) -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 relative z-10 anim-rise">
+
+        <!-- ستون راست (۵ ستون): صف تیکت‌ها و فیلترها -->
+        <div class="lg:col-span-5 surface-card rounded-2xl p-4 sm:p-5 flex flex-col h-[380px] sm:h-[430px] lg:h-[calc(100vh-175px)] lg:min-h-[480px]">
+            <div class="space-y-2.5 pb-4 border-b" style="border-color: var(--border-subtle);">
+                <div class="relative">
+                    <input type="text" id="admin-search" oninput="renderQueue()" placeholder="جستجو کد تیکت، موضوع یا نام..." class="field-input w-full pr-9 pl-4 py-2 rounded-xl text-xs">
+                    <svg class="w-4 h-4 text-t-muted absolute right-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <div class="relative">
+                        <select id="admin-status-filter" onchange="renderQueue()" class="field-input appearance-none w-full pr-2.5 pl-7 py-2 rounded-xl text-[11px] cursor-pointer">
+                            <option value="all">همه وضعیت‌ها</option>
+                            <option value="ثبت شده">ثبت شده</option>
+                            <option value="در حال بررسی">در حال بررسی</option>
+                            <option value="پاسخ داده شد">پاسخ داده شد</option>
+                            <option value="بسته شده">بسته شده</option>
+                        </select>
+                        <svg class="w-3.5 h-3.5 text-t-muted pointer-events-none absolute left-2 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+
+                    <div class="relative">
+                        <select id="admin-priority-filter" onchange="renderQueue()" class="field-input appearance-none w-full pr-2.5 pl-7 py-2 rounded-xl text-[11px] cursor-pointer">
+                            <option value="all">همه اولویت‌ها</option>
+                            <option value="فوری">فقط فوری</option>
+                            <option value="مهم">مهم</option>
+                            <option value="عادی">عادی</option>
+                        </select>
+                        <svg class="w-3.5 h-3.5 text-t-muted pointer-events-none absolute left-2 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+
+                    <div class="relative col-span-2 sm:col-span-1">
+                        <select id="admin-category-filter" onchange="renderQueue()" class="field-input appearance-none w-full pr-2.5 pl-7 py-2 rounded-xl text-[11px] cursor-pointer">
+                            <option value="all">همه دسته‌ها</option>
+                            <option value="شبکه و اینترنت">شبکه و اینترنت</option>
+                            <option value="سخت‌افزار و چاپگر">سخت‌افزار و چاپگر</option>
+                            <option value="نرم‌افزار و ایمیل">نرم‌افزار و ایمیل</option>
+                            <option value="حساب کاربری و دسترسی">حساب کاربری</option>
+                            <option value="دوربین و امنیت">دوربین و امنیت</option>
+                            <option value="سایر">سایر</option>
+                        </select>
+                        <svg class="w-3.5 h-3.5 text-t-muted pointer-events-none absolute left-2 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-queue-list" class="flex-grow overflow-y-auto space-y-2 pt-3.5 pl-1"></div>
+        </div>
+
+        <!-- ستون چپ (۷ ستون): جزئیات تیکت و محیط پاسخ‌گویی کارشناس -->
+        <div class="lg:col-span-7 surface-card rounded-2xl p-4 sm:p-6 flex flex-col min-h-[420px] lg:h-[calc(100vh-175px)] lg:min-h-[480px]">
+
+            <!-- حالت خالی -->
+            <div id="workspace-empty" class="flex-grow flex flex-col items-center justify-center text-center px-6">
+                <div class="w-12 h-12 rounded-xl surface-elevated flex items-center justify-center text-t-muted mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-base font-bold text-t-primary mb-1">هنوز تیکتی انتخاب نکرده‌اید</h3>
+                <p class="text-xs text-t-secondary max-w-xs leading-relaxed">
+                    از لیست سمت راست یکی از تیکت‌های همکاران را انتخاب کنید تا جزئیاتش را ببینید یا پاسخ دهید.
+                </p>
+            </div>
+
+            <!-- فضای کاری تیکت انتخاب‌شده -->
+            <div id="workspace-active" class="hidden flex-col h-full">
+
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3.5 border-b" style="border-color: var(--border-subtle);">
+                    <div class="min-w-0 space-y-1.5">
+                        <div class="flex items-center flex-wrap gap-1.5">
+                            <span id="ws-id" dir="ltr" class="font-mono text-[11px] font-bold surface-elevated text-blue-500 px-2 py-0.5 rounded-md tabular-nums">IT-1000</span>
+                            <span id="ws-priority" class="text-[11px] px-2 py-0.5 rounded-md font-medium">عادی</span>
+                            <span id="ws-category" class="text-[11px] surface-elevated text-t-secondary px-2 py-0.5 rounded-md">سایر</span>
+                        </div>
+                        <h2 id="ws-subject" class="text-base sm:text-lg font-bold text-t-primary leading-snug break-words">موضوع تیکت</h2>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-t-muted">
+                            <span>فرستنده: <strong id="ws-unit" class="text-t-secondary font-medium"></strong></span>
+                            <span class="hidden sm:inline">•</span>
+                            <span id="ws-assignee-badge" class="text-emerald-500 font-medium">مسئول: تعیین نشده</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 w-full sm:w-auto shrink-0 pt-1 sm:pt-0">
+                        <button type="button" onclick="assignToMe()" class="btn-secondary px-3 py-2 rounded-lg text-[11px] font-semibold text-blue-500 cursor-pointer shrink-0" title="اختصاص این تیکت به خودتان">
+                            واگذار به من
+                        </button>
+
+                        <div class="relative flex-1 sm:flex-none">
+                            <select id="ws-status-select" onchange="changeTicketStatus(this.value)" class="field-input appearance-none w-full pr-3 pl-8 py-2 rounded-lg text-xs font-medium cursor-pointer">
+                                <option value="ثبت شده">ثبت شده</option>
+                                <option value="در حال بررسی">در حال بررسی</option>
+                                <option value="پاسخ داده شد">پاسخ داده شد</option>
+                                <option value="بسته شده">بسته شده</option>
+                            </select>
+                            <svg class="w-3.5 h-3.5 text-t-muted pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+
+                        <button onclick="deleteTicketByAdmin()" class="bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-500 p-2 rounded-lg cursor-pointer transition-colors shrink-0" title="حذف تیکت" aria-label="حذف تیکت">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="ws-file-box" class="hidden mt-3 surface-elevated rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 min-w-0 text-t-secondary">
+                        <svg class="w-4 h-4 shrink-0 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                        </svg>
+                        <span class="truncate">فایل پیوست کاربر: <strong id="ws-file-name" class="text-t-primary"></strong></span>
+                    </div>
+                    <a id="ws-file-download" href="#" rel="noopener noreferrer" download class="hidden shrink-0 btn-secondary px-2.5 py-1 rounded-lg text-[11px] font-semibold text-blue-500">
+                        دانلود فایل
+                    </a>
+                </div>
+
+                <div id="ws-messages" class="flex-grow overflow-y-auto space-y-3 py-4 pl-1.5"></div>
+
+                <div class="pt-3 border-t" style="border-color: var(--border-subtle);">
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-2.5 text-[11px]">
+                        <span class="text-t-muted shrink-0">پاسخ آماده:</span>
+                        <button type="button" onclick="insertQuickReply('سلام، درخواست شما در حال بررسی توسط کارشناسان فنی است.')" class="btn-secondary px-2.5 py-1 rounded-lg text-t-secondary hover:text-t-primary shrink-0 cursor-pointer">
+                            در حال بررسی
+                        </button>
+                        <button type="button" onclick="insertQuickReply('سلام، لطفاً یک بار سیستم خود را ری‌استارت کرده و مجدداً تست بفرمایید.')" class="btn-secondary px-2.5 py-1 rounded-lg text-t-secondary hover:text-t-primary shrink-0 cursor-pointer">
+                            تست ری‌استارت
+                        </button>
+                        <button type="button" onclick="insertQuickReply('مشکل گزارش‌شده برطرف شد. در صورت نیاز مجدد اطلاع دهید.')" class="btn-secondary px-2.5 py-1 rounded-lg text-t-secondary hover:text-emerald-500 shrink-0 cursor-pointer">
+                            حل شد
+                        </button>
+                    </div>
+
+                    <form onsubmit="sendAgentReply(event)" class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="inline-flex items-center gap-2 text-[11px] text-amber-500 font-medium cursor-pointer select-none">
+                                <input type="checkbox" id="agent-internal-note" class="rounded border-amber-500/40 accent-amber-500 cursor-pointer">
+                                <span>یادداشت داخلی (فقط برای کارشناسان IT نمایش داده شود)</span>
+                            </label>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="agent-reply-input" required placeholder="پاسخ یا یادداشت خود را بنویسید..." class="field-input flex-grow min-w-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm">
+                            <button type="submit" class="btn-primary px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer shrink-0 flex items-center gap-1.5">
+                                <span>ارسال</span>
+                                <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- فوتر پنل کارشناسان -->
+    <footer class="surface-footer w-full py-4 text-xs relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-center sm:justify-between items-center gap-2.5 sm:gap-3 text-center">
+            <div class="flex flex-wrap items-center justify-center gap-2 text-t-secondary">
+                <span>پنل پشتیبانی IT سازمان</span>
+                <span class="text-t-muted">•</span>
+                <span dir="ltr" class="text-[11px] text-t-muted">Developed by Abolfazl Farshchi</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="auth.js"></script>
+    <script src="/js/pwa.js"></script>
+    <script src="/js/ambient-fx.js"></script>
+    <script>
+        let selectedTicketId = null;
+        let ticketsCache = [];
+        let lastRenderedMessageCount = 0;
+        let lastWsSig = '';
+        let toastTimer = null;
+
+        async function syncAdminTickets() {
+            try {
+                const res = await fetch('/api/tickets?scope=all&t=' + Date.now(), { cache: 'no-store' });
+                if (res.status === 401) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                if (res.status === 403) {
+                    window.location.href = 'index.html';
+                    return;
+                }
+                if (!res.ok) return;
+                const serverTickets = await res.json();
+
+                const prevIds = new Set(ticketsCache.map(t => t.id));
+                if (ticketsCache.length > 0) {
+                    const newTicket = serverTickets.find(t => !prevIds.has(t.id));
+                    if (newTicket) {
+                        showToast(`تیکت جدید (${newTicket.id})`, `واحد ${newTicket.unit}: ${newTicket.subject}`);
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            new Notification(`تیکت جدید (${newTicket.id})`, {
+                                body: `واحد ${newTicket.unit} - اولویت ${newTicket.priority}\n${newTicket.subject}`
+                            });
+                        }
+                    }
+                }
+
+                ticketsCache = serverTickets;
+                updateStats();
+                renderQueue();
+
+                if (selectedTicketId) {
+                    const current = ticketsCache.find(t => t.id === selectedTicketId);
+                    if (current) {
+                        const sig = JSON.stringify({ s: current.status, a: current.assignedTo, m: current.messages });
+                        if (sig !== lastWsSig) {
+                            lastWsSig = sig;
+                            document.getElementById('ws-status-select').value = current.status;
+                            document.getElementById('ws-assignee-badge').textContent = (current.assignedTo && current.assignedTo.fullName)
+                                ? `مسئول: ${current.assignedTo.fullName}`
+                                : 'مسئول: تعیین نشده';
+                            renderWorkspaceMessages(current);
+                        }
+                    }
+                }
+            } catch (_) {}
+        }
+
+        function updateStats() {
+            document.getElementById('stat-total').textContent = ticketsCache.length;
+            document.getElementById('stat-open').textContent = ticketsCache.filter(t => t.status === 'ثبت شده' || t.status === 'در حال بررسی').length;
+            document.getElementById('stat-urgent').textContent = ticketsCache.filter(t => t.priority === 'فوری' && t.status !== 'بسته شده').length;
+        }
+
+        function showToast(title, body) {
+            const toast = document.getElementById('agent-toast');
+            document.getElementById('agent-toast-title').textContent = title;
+            document.getElementById('agent-toast-body').textContent = body;
+            toast.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toastTimer = null;
+            }, 5000);
+        }
+
+        function requestNotifPermission() {
+            if (!('Notification' in window)) return;
+            Notification.requestPermission().then(perm => {
+                if (perm === 'granted') {
+                    const label = document.getElementById('notif-label');
+                    label.textContent = 'اعلان فعال';
+                    label.classList.remove('text-t-secondary');
+                    label.classList.add('text-emerald-500', 'font-medium');
+                    new Notification('پنل کارشناسان IT', { body: 'اعلان تیکت‌های جدید فعال شد.' });
+                }
+            });
+        }
+
+        function getPriorityStyles(priority) {
+            if (priority === 'فوری') {
+                return { barClass: 'priority-bar-urgent', badgeClass: 'badge-urgent', dotClass: 'bg-rose-500' };
+            }
+            if (priority === 'مهم') {
+                return { barClass: 'priority-bar-important', badgeClass: 'badge-important', dotClass: 'bg-amber-500' };
+            }
+            return { barClass: 'priority-bar-normal', badgeClass: 'badge-normal', dotClass: 'bg-blue-500' };
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'پاسخ داده شد') return 'badge-answered';
+            if (status === 'در حال بررسی') return 'badge-progress';
+            if (status === 'بسته شده') return 'badge-closed';
+            return 'badge-new';
+        }
+
+        function renderQueue() {
+            const container = document.getElementById('admin-queue-list');
+            const search = document.getElementById('admin-search').value.trim().toLowerCase();
+            const statusFilter = document.getElementById('admin-status-filter').value;
+            const priorityFilter = document.getElementById('admin-priority-filter').value;
+            const categoryFilter = document.getElementById('admin-category-filter').value;
+
+            const filtered = ticketsCache.filter(t => {
+                const matchText = (t.id || '').toLowerCase().includes(search) ||
+                                  (t.subject || '').toLowerCase().includes(search) ||
+                                  (t.unit || '').toLowerCase().includes(search) ||
+                                  (t.senderName && t.senderName.toLowerCase().includes(search));
+                const matchStatus = statusFilter === 'all' || t.status === statusFilter;
+                const matchPriority = priorityFilter === 'all' || t.priority === priorityFilter;
+                const matchCategory = categoryFilter === 'all' || (t.category || 'سایر') === categoryFilter;
+                return matchText && matchStatus && matchPriority && matchCategory;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 border border-dashed rounded-xl text-xs text-t-muted" style="border-color: var(--border-subtle);">
+                        تیکتی در این فیلتر وجود ندارد.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(t => {
+                const pStyle = getPriorityStyles(t.priority);
+                const isActive = t.id === selectedTicketId ? 'ticket-row-active' : '';
+                const senderLabel = t.senderName ? ` • ${escapeHtml(t.senderName)}` : '';
+                const assigneeText = (t.assignedTo && t.assignedTo.fullName) ? ` • مسئول: ${escapeHtml(t.assignedTo.fullName)}` : '';
+                return `
+                    <div role="button" tabindex="0" data-ticket-id="${escapeHtml(t.id)}" onclick="selectTicket(this.dataset.ticketId)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTicket(this.dataset.ticketId);}" class="ticket-row ${pStyle.barClass} ${isActive} rounded-xl p-3.5 cursor-pointer">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span dir="ltr" class="font-mono text-xs font-bold text-blue-500 tabular-nums shrink-0">${escapeHtml(t.id)}</span>
+                                <span class="text-[11px] text-t-secondary truncate">${escapeHtml(t.unit)}${senderLabel}</span>
+                            </div>
+                            <span class="text-[10px] px-2 py-0.5 rounded-md font-medium shrink-0 ${getStatusBadge(t.status)}">
+                                ${escapeHtml(t.status)}
+                            </span>
+                        </div>
+                        <h4 class="text-xs sm:text-sm font-bold text-t-primary line-clamp-1 mb-1.5">${escapeHtml(t.subject)}</h4>
+                        <div class="flex items-center justify-between text-[11px] text-t-muted gap-2">
+                            <span class="inline-flex items-center gap-1.5 truncate">
+                                <span class="w-1.5 h-1.5 rounded-full ${pStyle.dotClass} shrink-0"></span>
+                                <span>${escapeHtml(t.priority)}</span>
+                                <span>• ${escapeHtml(t.category || 'سایر')}${assigneeText}</span>
+                            </span>
+                            <span class="tabular-nums shrink-0">${escapeHtml(t.date)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectTicket(ticketId) {
+            const ticket = ticketsCache.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            selectedTicketId = ticketId;
+            lastRenderedMessageCount = 0;
+            renderQueue();
+
+            document.getElementById('workspace-empty').classList.add('hidden');
+            const activeWs = document.getElementById('workspace-active');
+            activeWs.classList.remove('hidden');
+            activeWs.classList.add('flex');
+            if (window.innerWidth < 1024) {
+                activeWs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            const pStyle = getPriorityStyles(ticket.priority);
+            document.getElementById('ws-id').textContent = ticket.id;
+            document.getElementById('ws-subject').textContent = ticket.subject;
+            document.getElementById('ws-category').textContent = ticket.category || 'سایر';
+            document.getElementById('ws-assignee-badge').textContent = (ticket.assignedTo && ticket.assignedTo.fullName)
+                ? `مسئول: ${ticket.assignedTo.fullName}`
+                : 'مسئول: تعیین نشده';
+            document.getElementById('ws-unit').textContent = ticket.senderName ? `${ticket.senderName} (${ticket.unit})` : ticket.unit;
+            document.getElementById('ws-status-select').value = ticket.status;
+
+            const pBadge = document.getElementById('ws-priority');
+            pBadge.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full ${pStyle.dotClass} ml-1"></span>${escapeHtml(ticket.priority)}`;
+            pBadge.className = 'inline-flex items-center text-[11px] px-2 py-0.5 rounded-md font-medium ' + pStyle.badgeClass;
+
+            const fileBox = document.getElementById('ws-file-box');
+            const fileDownload = document.getElementById('ws-file-download');
+            if (ticket.fileName) {
+                document.getElementById('ws-file-name').textContent = ticket.fileName;
+                if (ticket.hasAttachment || (ticket.attachment && ticket.attachment.storedName)) {
+                    fileDownload.href = `/api/tickets/${encodeURIComponent(ticket.id)}/attachment`;
+                    fileDownload.classList.remove('hidden');
+                } else {
+                    fileDownload.classList.add('hidden');
+                }
+                fileBox.classList.remove('hidden');
+            } else {
+                fileBox.classList.add('hidden');
+                fileDownload.classList.add('hidden');
+            }
+
+            lastWsSig = JSON.stringify({ s: ticket.status, a: ticket.assignedTo, m: ticket.messages });
+            renderWorkspaceMessages(ticket);
+        }
+
+        function renderWorkspaceMessages(ticket) {
+            const box = document.getElementById('ws-messages');
+            const messages = (Array.isArray(ticket.messages) && ticket.messages.length > 0)
+                ? ticket.messages
+                : [{ sender: 'user', text: ticket.description, time: '' }];
+            const senderDisplay = ticket.senderName
+                ? `${escapeHtml(ticket.senderName)} - ${escapeHtml(ticket.unit)}`
+                : escapeHtml(ticket.unit);
+
+            box.innerHTML = messages.map(m => {
+                const isSupport = m.sender === 'support';
+                const isInternal = Boolean(m.internal);
+                const supportLabel = m.agentName
+                    ? `${isInternal ? 'یادداشت داخلی IT' : 'کارشناس IT'} (${escapeHtml(m.agentName)})`
+                    : (isInternal ? 'یادداشت داخلی IT' : 'کارشناس IT');
+                const bubbleClass = isInternal
+                    ? 'bg-amber-500/10 border border-amber-500/35 text-t-primary'
+                    : (isSupport ? 'msg-user' : 'surface-elevated text-t-primary');
+                const labelClass = isInternal ? 'text-amber-500' : (isSupport ? 'text-blue-500' : 'text-amber-500');
+                return `
+                    <div class="flex flex-col ${isSupport ? 'items-start' : 'items-end'}">
+                        <div class="${bubbleClass} rounded-xl px-4 py-3 max-w-[85%] text-xs sm:text-sm leading-relaxed">
+                            <span class="block text-[10px] font-bold ${labelClass} mb-1">
+                                ${isSupport ? supportLabel : `کاربر (${senderDisplay})`}
+                            </span>
+                            <p>${escapeHtml(m.text)}</p>
+                        </div>
+                        <span class="text-[10px] text-t-muted mt-1 px-1 tabular-nums">${escapeHtml(m.time || '')}</span>
+                    </div>
+                `;
+            }).join('');
+
+            if (messages.length !== lastRenderedMessageCount) {
+                box.scrollTop = box.scrollHeight;
+                lastRenderedMessageCount = messages.length;
+            }
+        }
+
+        function insertQuickReply(text) {
+            const input = document.getElementById('agent-reply-input');
+            input.value = text;
+            input.focus();
+        }
+
+        async function assignToMe() {
+            if (!selectedTicketId) return;
+            const user = window.currentUser || JSON.parse(localStorage.getItem('ad_session') || '{}');
+            const fullName = user.fullName || user.username || 'کارشناس';
+            const username = user.username || fullName;
+
+            try {
+                const res = await fetch(`/api/tickets/${encodeURIComponent(selectedTicketId)}/assign`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, fullName })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    throw new Error(data.message || 'خطا در اختصاص تیکت');
+                }
+                const idx = ticketsCache.findIndex(t => t.id === selectedTicketId);
+                if (idx !== -1) ticketsCache[idx] = data.ticket;
+                selectTicket(selectedTicketId);
+                showToast('تیکت واگذار شد', `تیکت ${selectedTicketId} به نام «${fullName}» ثبت شد.`);
+            } catch (err) {
+                showToast('خطا', err.message || 'امکان واگذاری تیکت وجود ندارد.');
+            }
+        }
+
+        async function sendAgentReply(event) {
+            event.preventDefault();
+            const input = document.getElementById('agent-reply-input');
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const internalBox = document.getElementById('agent-internal-note');
+            const text = input.value.trim();
+            const internal = Boolean(internalBox && internalBox.checked);
+            if (!text || !selectedTicketId) return;
+
+            if (submitBtn) submitBtn.disabled = true;
+            try {
+                const res = await fetch(`/api/tickets/${encodeURIComponent(selectedTicketId)}/messages`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, internal })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    throw new Error(data.message || 'خطا در ثبت پاسخ');
+                }
+
+                const idx = ticketsCache.findIndex(t => t.id === selectedTicketId);
+                if (idx !== -1) ticketsCache[idx] = data.ticket;
+
+                input.value = '';
+                if (internalBox) internalBox.checked = false;
+                updateStats();
+                selectTicket(selectedTicketId);
+                const agentName = (window.currentUser && window.currentUser.fullName) || 'کارشناس پشتیبانی';
+                showToast(internal ? 'یادداشت داخلی ثبت شد' : 'پاسخ ارسال شد', `به نام «${agentName}» ثبت شد.`);
+            } catch (err) {
+                showToast('خطا در ارسال پاسخ', err.message || 'امکان ثبت پاسخ وجود ندارد.');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        }
+
+        async function changeTicketStatus(newStatus) {
+            if (!selectedTicketId) return;
+            const prev = ticketsCache.find(t => t.id === selectedTicketId);
+            const prevStatus = prev ? prev.status : null;
+            const selectEl = document.getElementById('ws-status-select');
+            try {
+                const res = await fetch(`/api/tickets/${encodeURIComponent(selectedTicketId)}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    throw new Error(data.message || 'خطا در تغییر وضعیت');
+                }
+
+                const idx = ticketsCache.findIndex(t => t.id === selectedTicketId);
+                if (idx !== -1) ticketsCache[idx] = data.ticket;
+                lastWsSig = JSON.stringify({ s: data.ticket.status, a: data.ticket.assignedTo, m: data.ticket.messages });
+                updateStats();
+                renderQueue();
+                showToast('وضعیت تغییر کرد', `وضعیت تیکت ${selectedTicketId} به «${newStatus}» تغییر یافت.`);
+            } catch (err) {
+                if (prevStatus && selectEl) selectEl.value = prevStatus;
+                showToast('خطا در تغییر وضعیت', err.message || 'امکان تغییر وضعیت وجود ندارد.');
+            }
+        }
+
+        async function deleteTicketByAdmin() {
+            if (!selectedTicketId) return;
+            if (!confirm(`آیا از حذف کامل تیکت ${selectedTicketId} مطمئن هستید؟`)) return;
+
+            try {
+                const res = await fetch(`/api/tickets/${encodeURIComponent(selectedTicketId)}`, {
+                    method: 'DELETE'
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    throw new Error(data.message || 'خطا در حذف تیکت');
+                }
+
+                ticketsCache = ticketsCache.filter(t => t.id !== selectedTicketId);
+                selectedTicketId = null;
+
+                document.getElementById('workspace-active').classList.add('hidden');
+                document.getElementById('workspace-active').classList.remove('flex');
+                document.getElementById('workspace-empty').classList.remove('hidden');
+                updateStats();
+                renderQueue();
+                showToast('تیکت حذف شد', 'تیکت مورد نظر از سیستم حذف گردید.');
+            } catch (err) {
+                showToast('خطا در حذف تیکت', err.message || 'امکان حذف تیکت وجود ندارد.');
+            }
+        }
+
+        async function exportTicketsExcel() {
+            const btn = document.querySelector('button[onclick="exportTicketsExcel()"]');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/tickets/export', { cache: 'no-store' });
+                if (!res.ok) {
+                    throw new Error('خطا در دریافت فایل اکسل');
+                }
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'helpdesk-tickets.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                showToast('خطا در خروجی اکسل', err.message || 'امکان دریافت گزارش وجود ندارد.');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        syncAdminTickets();
+        setInterval(() => {
+            if (!document.hidden) syncAdminTickets();
+        }, 4000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) syncAdminTickets();
+        });
+
+        if ('Notification' in window && Notification.permission === 'granted') {
+            const label = document.getElementById('notif-label');
+            label.textContent = 'اعلان فعال';
+            label.classList.remove('text-t-secondary');
+            label.classList.add('text-emerald-500', 'font-medium');
+        }
+    </script>
+</body>
+</html>
